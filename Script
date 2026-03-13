@@ -1,0 +1,29 @@
+import time
+from nacl.signing import SigningKey
+from nacl.encoding import RawEncoder
+
+# Generate key once (simulate loaded private key)
+signing_key = SigningKey.generate()
+
+# Example order message (already serialized)
+message = b"symbol=BTCUSD&side=BUY&price=50000&qty=1&nonce=123456"
+
+# Warmup
+for _ in range(1000):
+    signing_key.sign(message, encoder=RawEncoder)
+
+# Benchmark
+iterations = 100000
+start = time.perf_counter()
+
+for _ in range(iterations):
+    signing_key.sign(message, encoder=RawEncoder)
+
+end = time.perf_counter()
+
+total_time = end - start
+per_sign = total_time / iterations
+
+print("Total time:", total_time)
+print("Time per sign:", per_sign, "seconds")
+print("Time per sign:", per_sign * 1000, "ms")
